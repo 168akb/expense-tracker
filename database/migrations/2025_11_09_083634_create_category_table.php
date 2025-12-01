@@ -16,6 +16,7 @@ class CreateCategoryTable extends Migration
         Schema::create('category', function (Blueprint $table) {
             $table->id();
             $table->string('image');
+            $table->enum('type', ['income', 'expense']);
             $table->string('name');
             $table->timestamps();
         });

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateDataTable extends Migration
+class CreateRecordTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,15 +13,16 @@ class CreateDataTable extends Migration
      */
     public function up()
     {
-        Schema::create('data', function (Blueprint $table) {
+        Schema::create('records', function (Blueprint $table) {
             $table->id();
-            $table->string('type');
-            $table->integer('category');
-            $table->double('value');
-            $table->text('description');
-            $table->timestamp('date');
+            $table->foreignId('category_id')->constrained('category')->onDelete('cascade');
+            $table->enum('type', ['income', 'expense']);
+            $table->decimal('amount', 15, 2);
+            $table->text('note')->nullable();
+            $table->date('date');
             $table->timestamps();
         });
+
     }
 
     /**
@@ -31,6 +32,6 @@ class CreateDataTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('data');
+        Schema::dropIfExists('record');
     }
 }

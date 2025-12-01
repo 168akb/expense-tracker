@@ -23,6 +23,7 @@
                                         <tr>
                                             <th>ID</th>
                                             <th>Image</th>
+                                            <th>Type</th>
                                             <th>Name</th>
                                             <th>Created at</th>
                                             <th>Action</th>
@@ -48,6 +49,13 @@
       <form id="addForm" enctype="multipart/form-data">
         @csrf
         <div class="modal-body">
+            <div class="form-group">
+            <label>Type</label>
+                <select name="type" class="form-control" id="add_name">
+                    <option value="Income">Income</option>
+                    <option value="Expense">Expense</option>
+                </select>
+            </div>
           <div class="form-group">
             <label for="add_name">Category Name</label>
             <input type="text" class="form-control" id="add_name" name="name" required>
@@ -57,6 +65,9 @@
             <label for="add_image">Upload Image</label>
             <input type="file" class="form-control-file" id="add_image" name="image" required>
           </div>
+          <div class="form-group text-center">
+                <img id="add_preview" src="" width="100" class="d-none mt-2 border rounded">
+            </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
@@ -82,7 +93,13 @@
         @csrf
         <div class="modal-body">
           <input type="hidden" id="edit_id">
-
+          <div class="form-group">
+            <label for="edit_type">Type</label>
+                <select name="type" class="form-control" id="edit_type">
+                    <option value="Income">Income</option>
+                    <option value="Expense">Expense</option>
+                </select>
+            </div>
           <div class="form-group">
             <label for="edit_name">Category Name</label>
             <input type="text" class="form-control" id="edit_name" name="name" required>
@@ -118,11 +135,27 @@ $(function() {
         columns: [
             { data: 'id', name: 'id' },
             { data: 'image', name: 'image', orderable: false, searchable: false },
+            { data: 'type', name: 'type' },
             { data: 'name', name: 'name' },
             { data: 'created_at', name: 'created_at' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ]
     });
+
+    // PREVIEW ADD IMAGE
+    $('#add_image').on('change', function(e) {
+        let file = e.target.files[0];
+        if (!file) return;
+
+    let url = URL.createObjectURL(file);
+        $('#add_preview').attr('src', url).removeClass('d-none');
+    });
+    // RESET IMAGE MODAL
+    $('#addModal').on('hidden.bs.modal', function() {
+        $('#add_preview').attr('src', '').addClass('d-none');
+        $('#addForm')[0].reset();
+    });
+
 
     // ADD
     $('#btnAdd').on('click', function() {
@@ -191,6 +224,8 @@ $(function() {
 
 	    $.get('/category/' + id + '/show', function(data) {
 	        $('#edit_id').val(data.id);
+            $('#edit_type').val(data.type);
+            $('#edit_category').val(data.category);
 	        $('#edit_name').val(data.name);
 	        $('#preview_image').attr('src', '/storage/' + data.image);
 	        $('#editModal').modal('show');

@@ -14,7 +14,7 @@ class CategoryController extends Controller
 
     public function getData(){
 
-        $categories = Category::select(['id', 'image', 'name', 'created_at']);
+        $categories = Category::select(['id', 'image', 'type', 'name', 'created_at']);
 
         return DataTables::of($categories)
             ->addColumn('image', function ($row) {
@@ -43,6 +43,7 @@ class CategoryController extends Controller
 
 	    $category = new Category();
 	    $category->name = $request->name;
+	    $category->type = $request->type;
 	    $category->image = $path;
 	    $category->save();
 
@@ -65,6 +66,7 @@ class CategoryController extends Controller
 		        'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
 		    ]);
 
+		    $category->type = $request->type;
 		    $category->name = $request->name;
 
 		    if ($request->hasFile('image')) {

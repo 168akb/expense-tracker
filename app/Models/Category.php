@@ -13,6 +13,7 @@ class Category extends Model
     protected $table = 'category'; 
     protected $fillable = [
         'image',
+        'type',
         'name',
     ];
 }
