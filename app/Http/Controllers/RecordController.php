@@ -39,12 +39,17 @@ class RecordController extends Controller
     {
         $query = Record::with('category')->orderBy('date', 'desc');
 
-        if ($request->period == 'daily') {
+        $period = $request->period;
+
+        if ($period == 'daily') {
             $query->whereDate('date', Carbon::today());
-        } elseif ($request->period == 'monthly') {
-            $query->whereMonth('date', Carbon::now()->month);
-        } elseif ($request->period == 'yearly') {
-            $query->whereYear('date', Carbon::now()->year);
+        } elseif ($period == 'monthly' && $request->has('month')) {
+            $month = Carbon::parse($request->month);
+            $query->whereYear('date', $month->year)->whereMonth('date', $month->month);
+        } elseif ($period == 'yearly' && $request->has('year')) {
+            $query->whereYear('date', $request->year);
+        } elseif ($period == 'custom' && $request->has('start_date') && $request->has('end_date')) {
+            $query->whereBetween('date', [$request->start_date, $request->end_date]);
         }
 
         $records = $query->get()->groupBy(function($item) {
@@ -61,7 +66,7 @@ class RecordController extends Controller
         }
 
     public function update(Request $request, $id)
-        {
+        {   
             $record = Record::find($id);
             $record->update([
                 'category_id' => $request->category_id,
@@ -83,4 +88,3 @@ class RecordController extends Controller
     }
 
 }
-
