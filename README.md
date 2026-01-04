@@ -9,5 +9,5 @@ Installation guides :
 - run "php artisan key:generate"
 - run "php artisan migrate"
 - run "php artisan db:seed"
-- then run the project with command "php artisan serv"
+- run command "php artisan serv" and hit url : "http://localhost:8000/welcome"
 
